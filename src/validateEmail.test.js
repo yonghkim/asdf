@@ -165,6 +165,22 @@ describe('validateEmail', () => {
       expect(result.valid).toBe(false);
       expect(result.reason).toBeTruthy();
     });
+
+    test('local part 점 오류 메시지에는 "@ 앞 부분"이 포함된다', () => {
+      const startResult = validateEmail('.user@example.com');
+      expect(startResult.reason).toMatch(/@ 앞 부분/);
+
+      const consecutiveResult = validateEmail('user..name@example.com');
+      expect(consecutiveResult.reason).toMatch(/@ 앞 부분/);
+    });
+
+    test('도메인 점 오류 메시지에는 "도메인"이 포함된다', () => {
+      const startResult = validateEmail('user@.example.com');
+      expect(startResult.reason).toMatch(/도메인/);
+
+      const consecutiveResult = validateEmail('user@domain..com');
+      expect(consecutiveResult.reason).toMatch(/도메인/);
+    });
   });
 
   // --- 길이 제한 ---
